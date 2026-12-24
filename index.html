@@ -92,6 +92,8 @@ const app=initializeApp({apiKey:"AIzaSyC8Dc8VGBHZrHnVNfZ-AyrkIshuOQ-r7VI",authDo
 const auth=A.getAuth(app),db=F.getFirestore(app);
 const ACTS=[['Change me','One thing you want me to change in 2027?'],['Predict me','What do you think will happen in my life in 2027?'],['Unread letter','Write something you’ve never told me.'],['Our 2026','What’s one memory of us from 2026 that you’ll carry into 2027?'],['Three words','Describe me in exactly three words.']];
 const NOTE='Sealed from the page owner until the reveal. The UNSAID administrator can read messages at any time for safety and moderation.';
+const GUEST='@guest.unsaid-2627.firebaseapp.com',isGuest=()=>user&&(user.isAnonymous||user.email?.endsWith(GUEST));
+const when=()=>new Date(revealMs()).toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'long'});
 const $=s=>document.querySelector(s),app$=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ref=(...p)=>F.doc(db,...p),get=async(...p)=>(await F.getDoc(ref(...p))).data();
@@ -111,7 +113,13 @@ async function route(){
   $('#who').innerHTML=user?'<button id="out">Log out</button>':'';
   $('#dock').innerHTML=[['','Home'],['me',user?'My envelope':'Create'],...(isAdmin?[['admin','Admin']]:[])].map(([h,t])=>`<a href="#/${h}" class="${(p[0]||'')===h?'on':''}">${t}</a>`).join('');
   scrollTo(0,0);app$.style.animation='none';app$.offsetWidth;app$.style.animation='';
-  if(user)on('#out',async()=>{if(!user.isAnonymous||confirm('Logging out as a guest loses access to your envelope for good. Continue?'))await A.signOut(auth)});
+  if(user)on('#out',async()=>{if(!isGuest()||confirm('Save your private link before logging out, or you lose your envelope. Log out?'))await A.signOut(auth)});
+  if(p[0]==='k'){
+   const [id,pw]=(p[1]||'').split('.');
+   history.replaceState(null,'','#/me');
+   try{const c=await A.signInWithEmailAndPassword(auth,id+GUEST,pw);localStorage['key'+c.user.uid]=id+'.'+pw}catch(e){alert('That private link didn’t work.')}
+   return route();
+  }
   if(p[0]==='u')await publicPage(p[1]);
   else if(p[0]==='me')await dash();
   else if(p[0]==='admin'&&isAdmin)await admin(p[1]);
@@ -133,7 +141,7 @@ async function dash(){
  if(!user){show('<h2>Start your envelope</h2><button id="in">Continue with Google</button><br><button id="gu">Continue as guest</button>');on('#gu',()=>A.signInAnonymously(auth));return on('#in',login)}
  me=await get('users',user.uid);
  if(!me){
-  show(`<h2>Create your page</h2>${user.isAnonymous?'<input id="gn" placeholder="Your name" maxlength="60"><input id="ph" type="tel" placeholder="Phone number" maxlength="15"><p><small>Your name is public. Your phone number is seen only by you and the UNSAID admin. A guest page works only in this browser until you save it with Google.</small></p>':''}<input id="un" placeholder="Username (letters, numbers, _)" maxlength="20"><input id="bio" placeholder="Short bio (optional)" maxlength="160">${checks([0,1,2,3,4])}<button id="mk">Create page</button>`);
+  show(`<h2>Create your page</h2>${user.isAnonymous?'<input id="gn" placeholder="Your name" maxlength="60"><input id="ph" type="tel" placeholder="Phone number" maxlength="15"><p><small>Your name is public. Your phone number is seen only by you and the UNSAID admin. After creating it, save the private link we give you.</small></p>':''}<input id="un" placeholder="Username (letters, numbers, _)" maxlength="20"><input id="bio" placeholder="Short bio (optional)" maxlength="160">${checks([0,1,2,3,4])}<button id="mk">Create page</button>`);
   return on('#mk',async()=>{
    const n=$('#un').value.trim().toLowerCase(),acts=picked();
    if(!/^[a-z0-9_]{3,20}$/.test(n))throw Error('Use 3–20 letters, numbers or underscores.');
@@ -151,15 +159,22 @@ async function dash(){
    await b.commit();route();
   });
  }
+ let keyFail=false;
+ if(user.isAnonymous)try{
+  const id=crypto.randomUUID(),pw=crypto.randomUUID();
+  await A.linkWithCredential(user,A.EmailAuthProvider.credential(id+GUEST,pw));
+  localStorage['key'+user.uid]=id+'.'+pw;
+ }catch(e){console.warn(e);keyFail=true}
+ const key=localStorage['key'+user.uid],mine=key&&location.origin+location.pathname+'#/k/'+key;
  const link=location.origin+location.pathname+'#/u/'+me.username;
  const k=await get('counts',user.uid),total=[0,1,2,3,4].reduce((s,i)=>s+k['c'+i],0);
  const open=Date.now()>=revealMs();
- show(`<h1>Your 2027 space</h1>${user.isAnonymous?'<div class="card">You’re a guest. Save your page so you don’t lose your envelope.<br><button id="lk">Save with Google</button></div>':''}${me.suspended?'<p class="card">This page is suspended.</p>':''}<div class="card">${esc(link)}<br><button id="cp">Copy link</button> <button id="sh">Share</button></div>
+ show(`<h1>Your 2027 space</h1>${mine?`<div class="card"><b>Your private access link</b><p>Save it now. It opens your envelope on any phone or laptop. Anyone who has it can open it too, so never share it.</p><small>${esc(mine)}</small><br><button id="ck">Copy private link</button></div>`:''}${keyFail?'<div class="card">Your private link couldn’t be created. Refresh to try again, and don’t log out.</div>':''}${me.suspended?'<p class="card">This page is suspended.</p>':''}<div class="card">${esc(link)}<br><button id="cp">Copy link</button> <button id="sh">Share</button></div>
  <div class="env"></div><h2>${total} answers waiting for you</h2><p id="cd"></p>${me.acts.map(i=>`<div>${ACTS[i][0]}: ${k['c'+i]}</div>`).join('')}
  <div id="letters">${open?'<button id="op">Open my envelope</button>':''}</div>
  <h2>Story card</h2><select id="st">${['Purple','Sunset','Paper','Celestial','Scrapbook','Silver'].map((t,i)=>`<option value="${i}">${t}</option>`)}</select><canvas id="cv" width="1080" height="1920"></canvas><button id="dl">Download PNG</button>
  <details><summary>Edit activities</summary><p><small>Letters already received stay in your envelope if you turn an activity off.</small></p>${checks(me.acts)}<button id="sv">Save</button></details>`);
- if(user.isAnonymous)on('#lk',async()=>{await A.linkWithPopup(user,new A.GoogleAuthProvider());route()});
+ if(mine)on('#ck',async()=>{await navigator.clipboard.writeText(mine);alert('Private link copied. Keep it somewhere safe.')});
  on('#cp',async()=>{await navigator.clipboard.writeText(link);alert('Link copied')});
  on('#sh',async()=>navigator.share?navigator.share({url:link,title:'Write in my 2027 envelope'}):navigator.clipboard.writeText(link));
  on('#sv',async()=>{await F.updateDoc(ref('users',user.uid),{acts:picked()});route()});
@@ -195,7 +210,7 @@ async function publicPage(name){
  if(closed)return show(head+'<p>This envelope is no longer taking letters.</p>');
  if(localStorage['done'+u.uid])return show(head+'<p>You’ve already sealed your letter for this envelope.</p><a class="btn" href="#/me">Make your own</a>');
  const key=i=>'d'+u.uid+i;
- show(`${head}<p>Answer any questions you like and leave the rest blank.</p>${p.acts.map((i,n)=>`<div class="card"><b>Q${n+1}. ${ACTS[i][1]}</b><textarea class="qa" data-i="${i}" maxlength="500" placeholder="${i===4?'Exactly three words':'Your answer (optional)'}">${esc(sessionStorage[key(i)])}</textarea><small>${(sessionStorage[key(i)]||'').length} / 500</small></div>`).join('')}
+ show(`${head}<p class="card">🔒 Your answers stay sealed and unlock for them on ${when()}.</p><p>Answer any questions you like and leave the rest blank.</p>${p.acts.map((i,n)=>`<div class="card"><b>Q${n+1}. ${ACTS[i][1]}</b><textarea class="qa" data-i="${i}" maxlength="500" placeholder="${i===4?'Exactly three words':'Your answer (optional)'}">${esc(sessionStorage[key(i)])}</textarea><small>${(sessionStorage[key(i)]||'').length} / 500</small></div>`).join('')}
  <label><input type="radio" name="id" value="" checked>Anonymous</label> <label><input type="radio" name="id" value="1">Reveal my name</label><input id="nm" placeholder="Your name (only if revealing it)" maxlength="40"><p><small>A guest’s name and Instagram ID are shown to the page owner after the reveal. ${NOTE}</small></p><button id="go">Seal my letter</button>`);
  app$.querySelectorAll('.qa').forEach(t=>t.oninput=()=>{sessionStorage[key(t.dataset.i)]=t.value;t.nextElementSibling.textContent=t.value.length+' / 500'});
  on('#go',async()=>{
@@ -214,7 +229,7 @@ async function publicPage(name){
   b.update(ref('counts',u.uid),up);
   await b.commit();
   localStorage['done'+u.uid]=1;list.forEach(x=>delete sessionStorage[key(x.act)]);
-  show('<h2>Your words have found a place.</h2><div class="env"></div><p>Sealed inside their 2027 envelope.</p><a class="btn" href="#/me">Make your own</a>');
+  show(`<h2>Your words have found a place.</h2><div class="env"></div><p>Sealed inside their envelope. It unlocks on ${when()}.</p><a class="btn" href="#/me">Make your own</a>`);
  });
 }
 
