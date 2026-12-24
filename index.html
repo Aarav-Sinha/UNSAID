@@ -111,7 +111,7 @@ async function route(){
   $('#who').innerHTML=user?'<button id="out">Log out</button>':'';
   $('#dock').innerHTML=[['','Home'],['me',user?'My envelope':'Create'],...(isAdmin?[['admin','Admin']]:[])].map(([h,t])=>`<a href="#/${h}" class="${(p[0]||'')===h?'on':''}">${t}</a>`).join('');
   scrollTo(0,0);app$.style.animation='none';app$.offsetWidth;app$.style.animation='';
-  if(user)on('#out',()=>A.signOut(auth));
+  if(user)on('#out',async()=>{if(!user.isAnonymous||confirm('Logging out as a guest loses access to your envelope for good. Continue?'))await A.signOut(auth)});
   if(p[0]==='u')await publicPage(p[1]);
   else if(p[0]==='me')await dash();
   else if(p[0]==='admin'&&isAdmin)await admin(p[1]);
@@ -130,17 +130,23 @@ const checks=sel=>ACTS.map((a,i)=>`<label class="card" style="display:block"><in
 const picked=()=>{const v=[...document.querySelectorAll('[name=act]:checked')].map(x=>+x.value);if(!v.length)throw Error('Choose at least one activity.');return v};
 
 async function dash(){
- if(!user){show('<h2>Start your envelope</h2><button id="in">Continue with Google</button>');return on('#in',login)}
+ if(!user){show('<h2>Start your envelope</h2><button id="in">Continue with Google</button><br><button id="gu">Continue as guest</button>');on('#gu',()=>A.signInAnonymously(auth));return on('#in',login)}
  me=await get('users',user.uid);
  if(!me){
-  show(`<h2>Create your page</h2><input id="un" placeholder="Username (letters, numbers, _)" maxlength="20"><input id="bio" placeholder="Short bio (optional)" maxlength="160">${checks([0,1,2,3,4])}<button id="mk">Create page</button>`);
+  show(`<h2>Create your page</h2>${user.isAnonymous?'<input id="gn" placeholder="Your name" maxlength="60"><input id="ph" type="tel" placeholder="Phone number" maxlength="15"><p><small>Your name is public. Your phone number is seen only by you and the UNSAID admin. A guest page works only in this browser until you save it with Google.</small></p>':''}<input id="un" placeholder="Username (letters, numbers, _)" maxlength="20"><input id="bio" placeholder="Short bio (optional)" maxlength="160">${checks([0,1,2,3,4])}<button id="mk">Create page</button>`);
   return on('#mk',async()=>{
    const n=$('#un').value.trim().toLowerCase(),acts=picked();
    if(!/^[a-z0-9_]{3,20}$/.test(n))throw Error('Use 3–20 letters, numbers or underscores.');
    if(await get('usernames',n))throw Error('That username is taken.');
-   const b=F.writeBatch(db);
+   const b=F.writeBatch(db);let name=user.displayName||n;
+   if(user.isAnonymous){
+    name=$('#gn').value.trim();const phone=$('#ph').value.replace(/[ -]/g,'');
+    if(!name)throw Error('Enter your name.');
+    if(!/^\+?[0-9]{10,14}$/.test(phone))throw Error('Enter a valid phone number.');
+    b.set(ref('private',user.uid),{phone});
+   }
    b.set(ref('usernames',n),{uid:user.uid});
-   b.set(ref('users',user.uid),{username:n,name:(user.displayName||n).slice(0,60),bio:$('#bio').value.trim(),photo:user.photoURL||'',acts,suspended:false});
+   b.set(ref('users',user.uid),{username:n,name:name.slice(0,60),bio:$('#bio').value.trim(),photo:user.photoURL||'',acts,suspended:false});
    b.set(ref('counts',user.uid),{c0:0,c1:0,c2:0,c3:0,c4:0,last:''});
    await b.commit();route();
   });
@@ -148,11 +154,12 @@ async function dash(){
  const link=location.origin+location.pathname+'#/u/'+me.username;
  const k=await get('counts',user.uid),total=[0,1,2,3,4].reduce((s,i)=>s+k['c'+i],0);
  const open=Date.now()>=revealMs();
- show(`<h1>Your 2027 space</h1>${me.suspended?'<p class="card">This page is suspended.</p>':''}<div class="card">${esc(link)}<br><button id="cp">Copy link</button> <button id="sh">Share</button></div>
+ show(`<h1>Your 2027 space</h1>${user.isAnonymous?'<div class="card">You’re a guest. Save your page so you don’t lose your envelope.<br><button id="lk">Save with Google</button></div>':''}${me.suspended?'<p class="card">This page is suspended.</p>':''}<div class="card">${esc(link)}<br><button id="cp">Copy link</button> <button id="sh">Share</button></div>
  <div class="env"></div><h2>${total} answers waiting for you</h2><p id="cd"></p>${me.acts.map(i=>`<div>${ACTS[i][0]}: ${k['c'+i]}</div>`).join('')}
  <div id="letters">${open?'<button id="op">Open my envelope</button>':''}</div>
  <h2>Story card</h2><select id="st">${['Purple','Sunset','Paper','Celestial','Scrapbook','Silver'].map((t,i)=>`<option value="${i}">${t}</option>`)}</select><canvas id="cv" width="1080" height="1920"></canvas><button id="dl">Download PNG</button>
  <details><summary>Edit activities</summary><p><small>Letters already received stay in your envelope if you turn an activity off.</small></p>${checks(me.acts)}<button id="sv">Save</button></details>`);
+ if(user.isAnonymous)on('#lk',async()=>{await A.linkWithPopup(user,new A.GoogleAuthProvider());route()});
  on('#cp',async()=>{await navigator.clipboard.writeText(link);alert('Link copied')});
  on('#sh',async()=>navigator.share?navigator.share({url:link,title:'Write in my 2027 envelope'}):navigator.clipboard.writeText(link));
  on('#sv',async()=>{await F.updateDoc(ref('users',user.uid),{acts:picked()});route()});
@@ -216,8 +223,8 @@ async function publicPage(name){
 
 async function admin(uid){
  if(uid){
-  const p=await get('users',uid);
-  show(`<a href="#/admin">All pages</a><h2>${esc(p.name)} (@${esc(p.username)})</h2><button id="sus">${p.suspended?'Unsuspend':'Suspend'}</button><div id="box"></div>`);
+  const p=await get('users',uid),pv=await get('private',uid);
+  show(`<a href="#/admin">All pages</a><h2>${esc(p.name)} (@${esc(p.username)})</h2>${pv?`<p>Guest phone: ${esc(pv.phone)}</p>`:''}<button id="sus">${p.suspended?'Unsuspend':'Suspend'}</button><div id="box"></div>`);
   on('#sus',async()=>{await F.updateDoc(ref('users',uid),{suspended:!p.suspended});route()});
   return letters(uid,$('#box'));
  }
@@ -232,7 +239,7 @@ async function admin(uid){
 }
 
 function privacy(){
- show(`<h2>Privacy</h2><p>Page owners sign in with Google. We store their name, photo, username, bio and chosen activities, which anyone with the link can see. We don’t store their email in the database.</p><p>Senders need no account. A letter stores its text, activity, time a name only if the sender types one, and an Instagram ID only for guests. Anonymity isn’t absolute: Google and the hosting provider may keep technical logs.</p><p>${NOTE}</p><p>Letters are kept until 31 January 2027, then deleted. Owners can delete letters after the reveal; ask the administrator to remove a page.</p><h2>Rules and terms</h2><p>No bullying, threats, hate, sexual content or other people’s private details. Pages or letters that break this can be removed. The service is provided as is, with no promise of permanent storage.</p>`);
+ show(`<h2>Privacy</h2><p>Page owners sign in with Google or continue as guest. Guests give a phone number, which only they and the administrator can see. We store owners’ name, photo, username, bio and chosen activities, which anyone with the link can see. We don’t store their email in the database.</p><p>Senders need no account. A letter stores its text, activity, time a name only if the sender types one, and an Instagram ID only for guests. Anonymity isn’t absolute: Google and the hosting provider may keep technical logs.</p><p>${NOTE}</p><p>Letters are kept until 31 January 2027, then deleted. Owners can delete letters after the reveal; ask the administrator to remove a page.</p><h2>Rules and terms</h2><p>No bullying, threats, hate, sexual content or other people’s private details. Pages or letters that break this can be removed. The service is provided as is, with no promise of permanent storage.</p>`);
 }
 
 onhashchange=route;
