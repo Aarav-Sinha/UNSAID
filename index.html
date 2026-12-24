@@ -91,7 +91,7 @@ const F=await import(V+'firebase-firestore.js');
 const app=initializeApp({apiKey:"AIzaSyC8Dc8VGBHZrHnVNfZ-AyrkIshuOQ-r7VI",authDomain:"unsaid-2627.firebaseapp.com",projectId:"unsaid-2627",storageBucket:"unsaid-2627.firebasestorage.app",messagingSenderId:"709460934508",appId:"1:709460934508:web:3a4b8c9a801ba2bed4fd49"});
 const auth=A.getAuth(app),db=F.getFirestore(app);
 const ACTS=[['Change me','One thing you want me to change in 2027?'],['Predict me','What do you think will happen in my life in 2027?'],['Unread letter','Write something you’ve never told me.'],['Our 2026','What’s one memory of us from 2026 that you’ll carry into 2027?'],['Three words','Describe me in exactly three words.']];
-const NOTE='**Your words stay yours.** Every message is securely sealed until the reveal. Your identity remains private, and your contributions are handled with care to maintain a safe and respectful space.';
+const NOTE='Sealed from the page owner until the reveal. The UNSAID administrator can read messages at any time for safety and moderation.';
 const $=s=>document.querySelector(s),app$=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ref=(...p)=>F.doc(db,...p),get=async(...p)=>(await F.getDoc(ref(...p))).data();
@@ -176,7 +176,7 @@ async function story(link){
 async function letters(uid,box){
  const s=await F.getDocs(F.query(F.collection(db,'letters'),F.where('owner','==',uid),F.limit(300)));
  const L=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.at.toMillis()-b.at.toMillis());
- box.innerHTML=`<h2>This is your 2027.</h2>${L.length?'<button id="pr">Save as PDF</button>':'<p>No letters yet.</p>'}${L.map(l=>`<div class="card"><b>From ${esc(l.name)||'someone anonymous'}</b>${Object.entries(l.answers||{[l.act]:l.text}).map(([i,t])=>`<p><small>${ACTS[i][1]}</small></p><div class="letter">${esc(t)}</div>`).join('')}<button data-del="${l.id}">Delete</button></div>`).join('')}`;
+ box.innerHTML=`<h2>This is your 2027.</h2>${L.length?'<button id="pr">Save as PDF</button>':'<p>No letters yet.</p>'}${L.map(l=>`<div class="card"><b>From ${esc(l.name)||'someone anonymous'}${l.insta?' (@'+esc(l.insta)+')':''}</b>${Object.entries(l.answers||{[l.act]:l.text}).map(([i,t])=>`<p><small>${ACTS[i][1]}</small></p><div class="letter">${esc(t)}</div>`).join('')}<button data-del="${l.id}">Delete</button></div>`).join('')}`;
  if(L.length)on('#pr',async()=>print());
  box.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(confirm('Delete this letter for good?')){await F.deleteDoc(ref('letters',b.dataset.del));b.parentElement.remove()}});
 }
@@ -189,8 +189,9 @@ async function publicPage(name){
  if(localStorage['done'+u.uid])return show(head+'<p>You’ve already sealed your letter for this envelope.</p><a class="btn" href="#/me">Make your own</a>');
  const key=i=>'d'+u.uid+i;
  show(`${head}<p>Answer any questions you like and leave the rest blank.</p>${p.acts.map((i,n)=>`<div class="card"><b>Q${n+1}. ${ACTS[i][1]}</b><textarea class="qa" data-i="${i}" maxlength="500" placeholder="${i===4?'Exactly three words':'Your answer (optional)'}">${esc(sessionStorage[key(i)])}</textarea><small>${(sessionStorage[key(i)]||'').length} / 500</small></div>`).join('')}
- <label><input type="radio" name="id" value="" checked>Anonymous</label> <label><input type="radio" name="id" value="1">Reveal my name</label><input id="nm" placeholder="Your name (only if revealing it)" maxlength="40"><p><small>${NOTE}</small></p><button id="go">Seal my letter</button>`);
+ <label><input type="radio" name="id" value="" checked>Anonymous</label> <label><input type="radio" name="id" value="1">Reveal my name</label> <label><input type="radio" name="id" value="2">Continue as guest</label><input id="nm" placeholder="Your name (only if revealing it)" maxlength="40"><input id="ig" placeholder="Your Instagram ID" maxlength="31" autocapitalize="none" hidden><p><small>A guest’s name and Instagram ID are shown to the page owner after the reveal. ${NOTE}</small></p><button id="go">Seal my letter</button>`);
  app$.querySelectorAll('.qa').forEach(t=>t.oninput=()=>{sessionStorage[key(t.dataset.i)]=t.value;t.nextElementSibling.textContent=t.value.length+' / 500'});
+ app$.querySelectorAll('[name=id]').forEach(r=>r.onchange=()=>$('#ig').hidden=r.value!=='2');
  on('#go',async()=>{
   const list=[...app$.querySelectorAll('.qa:not(:disabled)')].map(t=>({t,act:+t.dataset.i,text:t.dataset.i==='4'?t.value.trim().replace(/\s+/g,' '):t.value.trim()})).filter(x=>x.text);
   const named=$('[name=id]:checked').value,nm=named?$('#nm').value.trim():'';
@@ -200,10 +201,12 @@ async function publicPage(name){
    if(x.act===4&&x.text.split(' ').length!==3)throw Error('Three words means exactly three words.');
   }
   if(named&&!nm)throw Error('Enter your name or choose Anonymous.');
+  const insta=named==='2'?$('#ig').value.trim().replace(/^@/,''):'';
+  if(named==='2'&&!/^[A-Za-z0-9._]{1,30}$/.test(insta))throw Error('Enter a valid Instagram ID.');
   const answers=Object.fromEntries(list.map(x=>[x.act,x.text]));
   const l=F.doc(F.collection(db,'letters')),b=F.writeBatch(db),up={last:l.id};
   list.forEach(x=>up['c'+x.act]=F.increment(1));
-  b.set(l,{owner:u.uid,answers,name:nm,at:F.serverTimestamp()});
+  b.set(l,{owner:u.uid,answers,name:nm,at:F.serverTimestamp(),...(insta&&{insta})});
   b.update(ref('counts',u.uid),up);
   await b.commit();
   localStorage['done'+u.uid]=1;list.forEach(x=>delete sessionStorage[key(x.act)]);
@@ -229,7 +232,7 @@ async function admin(uid){
 }
 
 function privacy(){
- show(`<h2>Privacy</h2><p>Page owners sign in with Google. We store their name, photo, username, bio and chosen activities, which anyone with the link can see. We don’t store their email in the database.</p><p>Senders need no account. A letter stores its text, activity, time and a name only if the sender types one. Anonymity isn’t absolute: Google and the hosting provider may keep technical logs.</p><p>${NOTE}</p><p>Letters are kept until 31 January 2027, then deleted. Owners can delete letters after the reveal; ask the administrator to remove a page.</p><h2>Rules and terms</h2><p>No bullying, threats, hate, sexual content or other people’s private details. Pages or letters that break this can be removed. The service is provided as is, with no promise of permanent storage.</p>`);
+ show(`<h2>Privacy</h2><p>Page owners sign in with Google. We store their name, photo, username, bio and chosen activities, which anyone with the link can see. We don’t store their email in the database.</p><p>Senders need no account. A letter stores its text, activity, time a name only if the sender types one, and an Instagram ID only for guests. Anonymity isn’t absolute: Google and the hosting provider may keep technical logs.</p><p>${NOTE}</p><p>Letters are kept until 31 January 2027, then deleted. Owners can delete letters after the reveal; ask the administrator to remove a page.</p><h2>Rules and terms</h2><p>No bullying, threats, hate, sexual content or other people’s private details. Pages or letters that break this can be removed. The service is provided as is, with no promise of permanent storage.</p>`);
 }
 
 onhashchange=route;
