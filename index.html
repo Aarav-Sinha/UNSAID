@@ -83,6 +83,12 @@ document.addEventListener('click',e=>{if(e.target.id!=='op')return;const d=docum
 window.alert=m=>{document.getElementById('toast')?.remove();const t=document.createElement('div');t.id='toast';t.setAttribute('role','status');t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),3500)};
 addEventListener('hashchange',()=>document.getElementById('show')?.remove());
 </script>
+<script>
+// Deterrent only: page source can still be read by determined visitors.
+addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()},true);
+addEventListener('keydown',e=>{const k=e.code,m=e.ctrlKey||e.metaKey;
+ if(k==='F12'||(m&&(k==='KeyU'||k==='KeyS'))||(m&&(e.shiftKey||e.altKey)&&['KeyI','KeyJ','KeyC','KeyK'].includes(k)))e.preventDefault()},true);
+</script>
 <script type="module">
 const V='https://www.gstatic.com/firebasejs/10.14.1/';
 const {initializeApp}=await import(V+'firebase-app.js');
