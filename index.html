@@ -116,11 +116,11 @@ const KIND={text:'Written',rate:'Star rating',slide:'Slider',pick:'Options'};
 function field(x,i){
  const body=x.t==='rate'?`<div class="stars">${[5,4,3,2,1].map(n=>`<input type="radio" name="x${i}" id="x${i}s${n}" value="${n}/5 ★"><label for="x${i}s${n}" aria-label="${n} stars">★</label>`).join('')}</div>`
  :x.t==='slide'?`<input type="range" name="x${i}" oninput="this.dataset.set=1;this.nextElementSibling.textContent=this.value+'%'"><output>Slide to answer</output><div class="ends"><small>${esc(x.o[0]||'0')}</small><small>${esc(x.o[1]||'100')}</small></div>`
- :x.t==='pick'?x.o.map(o=>`<label class="pill"><input type="radio" name="x${i}" value="${esc(o)}">${esc(o)}</label>`).join('')
+ :x.t==='pick'?x.o.map(o=>`<label class="pill"><input type="radio" name="x${i}" value="${esc(o)}">${esc(o)}</label>`).join('')+`<label class="pill"><input type="radio" name="x${i}" value="" data-other>Other</label><input placeholder="Other: write your own" maxlength="100" oninput="this.previousElementSibling.firstElementChild.checked=true">`
  :`<textarea name="x${i}" maxlength="200" placeholder="Your answer (optional)"></textarea>`;
  return `<div class="card xq"><b>${esc(x.q)}</b><br>${body}</div>`;
 }
-const val=i=>{const e=app$.querySelector(`[name=x${i}]:is(textarea,[type=range]),[name=x${i}]:checked`);return !e||(e.type==='range'&&!e.dataset.set)?'':e.type==='range'?e.value+'%':e.value.trim()};
+const val=i=>{const e=app$.querySelector(`[name=x${i}]:is(textarea,[type=range]),[name=x${i}]:checked`);return !e||(e.type==='range'&&!e.dataset.set)?'':e.type==='range'?e.value+'%':'other' in e.dataset?e.parentElement.nextElementSibling.value.trim():e.value.trim()};
 const NOTE='Sealed from the page owner until the reveal. The UNSAID administrator can read messages at any time for safety and moderation.';
 const GUEST='@guest.unsaid-2627.firebaseapp.com',isGuest=()=>user&&(user.isAnonymous||user.email?.endsWith(GUEST));
 const when=()=>new Date(revealMs()).toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'long'});
