@@ -110,8 +110,8 @@ const A=await import(V+'firebase-auth.js');
 const F=await import(V+'firebase-firestore.js');
 const app=initializeApp({apiKey:"AIzaSyC8Dc8VGBHZrHnVNfZ-AyrkIshuOQ-r7VI",authDomain:"unsaid-2627.firebaseapp.com",projectId:"unsaid-2627",storageBucket:"unsaid-2627.firebasestorage.app",messagingSenderId:"709460934508",appId:"1:709460934508:web:3a4b8c9a801ba2bed4fd49"});
 const auth=A.getAuth(app),db=F.getFirestore(app);
-const ACTS=[['First impression','What did you first think of me, and what changed your mind?'],['Plot twist','Call it now: what’s my biggest plot twist of 2027?'],['Never said','What have you wanted to tell me but never found the moment for?'],['Rewind','Which moment with me would you replay exactly as it happened?'],['Three words','Three words for who I was in 2026. Choose carefully.']];
-const PRE=[['rate','Rate my vibe this year'],['rate','How safe is a secret with me?'],['slide','How much do I overthink?',['Never','Constantly']],['slide','Chances we’re still close in 2030',['Slim','Certain']],['pick','My 2027 era will be…',['Glow-up','Locked in','Soft life','Plot twist']],['pick','If I vanish for a day, I’m probably…',['Sleeping','Overthinking','Building something','Out']],['text','What should I start doing in 2027?']].map(([t,q,o=[]])=>({t,q,o}));
+const ACTS=[['Change me','One thing you want me to change in 2027?'],['Predict me','What do you think will happen in my life in 2027?'],['Unread letter','Write something you’ve never told me.'],['Our 2026','What’s one memory of us from 2026 that you’ll carry into 2027?'],['Three words','Describe me in exactly three words.']];
+const PRE=[['rate','Rate my vibe this year'],['rate','How safe is a secret with me?'],['slide','How much do I overthink?',['Never','Constantly']],['slide','Chances we’re still close in 2030',['Slim','Certain']],['pick','My 2027 era will be…',['Glow-up','Locked in','Soft life','Plot twist']],['pick','If I vanish for a day, I’m probably…',['Sleeping','Overthinking','Building something','Out']],['text','What should I start doing in 2027?'],['text','What did you first think of me, and what changed your mind?'],['text','Call it now: what’s my biggest plot twist of 2027?'],['text','What have you wanted to tell me but never found the moment for?'],['text','Which moment with me would you replay exactly as it happened?']].map(([t,q,o=[]])=>({t,q,o}));
 const KIND={text:'Written',rate:'Star rating',slide:'Slider',pick:'Options'};
 function field(x,i){
  const body=x.t==='rate'?`<div class="stars">${[5,4,3,2,1].map(n=>`<input type="radio" name="x${i}" id="x${i}s${n}" value="${n}/5 ★"><label for="x${i}s${n}" aria-label="${n} stars">★</label>`).join('')}</div>`
@@ -241,12 +241,12 @@ async function story(link){
  t(link.replace('https://',''),1730,40);t('Add this link with the link sticker',1810,36);
 }
 
-// Letters without an `x` field came from the first version, which asked these questions.
-const OLD=['One thing you want me to change in 2027?','What do you think will happen in my life in 2027?','Write something you’ve never told me.','What’s one memory of us from 2026 that you’ll carry into 2027?','Describe me in exactly three words.'];
+// Wording used for a short period. Those letters have an unmarked `x` field.
+const NEWQ=['What did you first think of me, and what changed your mind?','Call it now: what’s my biggest plot twist of 2027?','What have you wanted to tell me but never found the moment for?','Which moment with me would you replay exactly as it happened?','Three words for who I was in 2026. Choose carefully.'];
 async function letters(uid,box){
  const s=await F.getDocs(F.query(F.collection(db,'letters'),F.where('owner','==',uid),F.limit(300)));
  const L=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.at.toMillis()-b.at.toMillis());
- box.innerHTML=`<h2>This is your 2027.</h2>${L.length?'<button id="pr">Save as PDF</button>':'<p>No letters yet.</p>'}${L.map(l=>`<div class="card"><b>From ${esc(l.name)||'someone anonymous'}${l.insta?' (@'+esc(l.insta)+')':''}</b>${Object.entries(l.answers||{[l.act]:l.text}).map(([i,t])=>`<p><small>${l.x?ACTS[i][1]:OLD[i]}</small></p><div class="letter">${esc(t)}</div>`).join('')}${Object.values(l.x||{}).map(v=>{const [q,...a]=v.split('\n');return `<p><small>${esc(q)}</small></p><div class="letter">${esc(a.join('\n'))}</div>`}).join('')}<button data-del="${l.id}">Delete</button></div>`).join('')}`;
+ box.innerHTML=`<h2>This is your 2027.</h2>${L.length?'<button id="pr">Save as PDF</button>':'<p>No letters yet.</p>'}${L.map(l=>{const nw=l.x&&!Object.values(l.x).some(v=>v.startsWith('\u2063'));return `<div class="card"><b>From ${esc(l.name)||'someone anonymous'}${l.insta?' (@'+esc(l.insta)+')':''}</b>${Object.entries(l.answers||{[l.act]:l.text}).map(([i,t])=>`<p><small>${nw?NEWQ[i]:ACTS[i][1]}</small></p><div class="letter">${esc(t)}</div>`).join('')}${Object.values(l.x||{}).map(v=>{const [q,...a]=v.replace('\u2063','').split('\n');return `<p><small>${esc(q)}</small></p><div class="letter">${esc(a.join('\n'))}</div>`}).join('')}<button data-del="${l.id}">Delete</button></div>`}).join('')}`;
  if(L.length)on('#pr',async()=>print());
  box.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(confirm('Delete this letter for good?')){await F.deleteDoc(ref('letters',b.dataset.del));b.parentElement.remove()}});
 }
@@ -258,8 +258,8 @@ async function publicPage(name,preview){
  const closed=!preview&&(!cfg.open||Date.now()>=revealMs()),head=`${p.photo?`<img src="${esc(p.photo)}" alt="" width="80" referrerpolicy="no-referrer">`:''}<h1>${esc(p.name)}</h1><p>${esc(p.bio)}</p>`;
  if(closed)return show(head+'<p>This envelope is no longer taking letters.</p>');
  if(!preview&&localStorage['done'+u.uid])return show(head+'<p>You’ve already sealed your letter for this envelope.</p><a class="btn" href="#/me">Make your own</a>');
- const key=i=>'d'+u.uid+i,c=await get('counts',u.uid).catch(()=>null),got=c?Math.max(c.n||0,c.c0,c.c1,c.c2,c.c3,c.c4):0;
- show(`${head}<div class="env" data-n="${got}"></div><div id="bar"><i></i></div><p class="card">🔒 Your answers stay sealed and unlock for them on ${when()}.</p><p>Answer any questions you like and leave the rest blank.</p>${p.acts.map((i,n)=>`<div class="card"><b>Q${n+1}. ${ACTS[i][1]}</b><textarea class="qa" data-i="${i}" maxlength="500" placeholder="${i===4?'Exactly three words':'Your answer (optional)'}">${esc(sessionStorage[key(i)])}</textarea><small>${(sessionStorage[key(i)]||'').length} / 500</small></div>`).join('')}
+ const key=i=>'d'+u.uid+i;
+ show(`${head}<div class="env"></div><div id="bar"><i></i></div><p class="card">🔒 Your answers stay sealed and unlock for them on ${when()}.</p><p>Answer any questions you like and leave the rest blank.</p>${p.acts.map((i,n)=>`<div class="card"><b>Q${n+1}. ${ACTS[i][1]}</b><textarea class="qa" data-i="${i}" maxlength="500" placeholder="${i===4?'Exactly three words':'Your answer (optional)'}">${esc(sessionStorage[key(i)])}</textarea><small>${(sessionStorage[key(i)]||'').length} / 500</small></div>`).join('')}
  ${(p.qs||[]).map(field).join('')}
  <label><input type="radio" name="id" value="" checked>Anonymous</label> <label><input type="radio" name="id" value="1">Reveal my name</label><input id="nm" placeholder="Your name (only if revealing it)" maxlength="40"><p><small>${NOTE}</small></p><button id="go">Seal my letter</button>`);
  if(preview){$('#go').disabled=true;$('#go').textContent='Preview only';app$.insertAdjacentHTML('afterbegin','<p class="card">👀 This is what your friends see. <a href="#/me">Back to my envelope</a></p>')}
@@ -268,7 +268,7 @@ async function publicPage(name,preview){
  on('#go',async()=>{
   const list=[...app$.querySelectorAll('.qa:not(:disabled)')].map(t=>({t,act:+t.dataset.i,text:t.dataset.i==='4'?t.value.trim().replace(/\s+/g,' '):t.value.trim()})).filter(x=>x.text);
   const named=$('[name=id]:checked').value,nm=named?$('#nm').value.trim():'';
-  const x={};(p.qs||[]).forEach((q,i)=>{const v=val(i);if(v)x[i]=(q.q+'\n'+v).slice(0,400)});
+  const x={};(p.qs||[]).forEach((q,i)=>{const v=val(i);if(v)x[i]=('\u2063'+q.q+'\n'+v).slice(0,400)});
   if(!list.length&&!Object.keys(x).length)throw Error('Answer at least one question.');
   for(const x of list){
    if(x.text.length<2)throw Error('One answer is too short.');
@@ -278,12 +278,12 @@ async function publicPage(name,preview){
   const answers=Object.fromEntries(list.map(x=>[x.act,x.text]));
   const l=F.doc(F.collection(db,'letters')),up={last:l.id,n:F.increment(1)};
   list.forEach(x=>up['c'+x.act]=F.increment(1));
-  try{await F.setDoc(l,{owner:u.uid,answers,x,name:nm,at:F.serverTimestamp()})}catch(e){
+  try{await F.setDoc(l,{owner:u.uid,answers,...(Object.keys(x).length&&{x}),name:nm,at:F.serverTimestamp()})}catch(e){
    throw Error('Your letter was not saved ('+e.code+').');
   }
   try{await F.updateDoc(ref('counts',u.uid),up)}catch(e){console.warn('Counter not updated',e)}
   localStorage['done'+u.uid]=1;list.forEach(x=>delete sessionStorage[key(x.act)]);
-  show(`<h2>Your words have found a place.</h2><div class="env" data-n="${got+1}"></div><p>Sealed inside their envelope. It unlocks on ${when()}.</p><a class="btn" href="#/me">Make your own</a>`);
+  show(`<h2>Your words have found a place.</h2><div class="env"></div><p>Sealed inside their envelope. It unlocks on ${when()}.</p><a class="btn" href="#/me">Make your own</a>`);
  });
 }
 
