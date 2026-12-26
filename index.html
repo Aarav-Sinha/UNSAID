@@ -10,6 +10,8 @@
 <style>
 :root{--ink:#F8F1FF;--bg:#140A29;--a:#8338EC;--b:#FF3CAC;--c:#FF7A45;--glass:#ffffff0d;--line:#ffffff1f;color-scheme:dark}
 body.night{--bg:#08080d;--a:#4b4b63;--b:#8d8da8;--c:#c9c9da}
+body.ocean{--bg:#061a2e;--a:#1565c0;--b:#00b4d8;--c:#48e5c2}
+body.candy{--bg:#2b0b33;--a:#ff5fa2;--b:#b85cff;--c:#5ec8ff}
 body.sunset{--bg:#2a0d1f;--a:#FF3CAC;--b:#FF7A45;--c:#FFC15E}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
@@ -42,7 +44,7 @@ label.card{cursor:pointer}
 label.card:has(:checked){background:color-mix(in srgb,var(--a) 40%,transparent);border-color:var(--b)}
 .env{position:relative;width:min(290px,82%);aspect-ratio:3/2;margin:100px auto 48px;background:#d9c9ea;border-radius:10px;cursor:pointer;animation:float 5s ease-in-out infinite;box-shadow:0 30px 60px -12px #000a,0 0 90px -10px var(--a)}
 .env:before{content:'';position:absolute;z-index:2;inset:0;border-radius:10px;background:linear-gradient(33deg,#f6ecfb 49.6%,transparent 50%),linear-gradient(-33deg,#eee0f7 49.6%,transparent 50%);clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%);background-color:#fff9f4}
-.env:after{content:'27';position:absolute;z-index:4;left:calc(50% - 30px);top:calc(56% - 30px);width:60px;height:60px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--c),var(--b) 55%,#8a1457);box-shadow:0 4px 10px #0006,inset 0 0 0 5px #ffffff30;color:#fff;font:400 28px/58px 'Instrument Serif';text-align:center;transition:.4s}
+.env:after{content:'♡';position:absolute;z-index:4;left:calc(50% - 30px);top:calc(56% - 30px);width:60px;height:60px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--c),var(--b) 55%,#8a1457);box-shadow:0 4px 10px #0006,inset 0 0 0 5px #ffffff30;color:#fff;font:400 28px/58px 'Instrument Serif';text-align:center;transition:.4s}
 .env.open:after{opacity:0;scale:1.6}
 .flap{position:absolute;z-index:3;inset:0 0 42%;background:linear-gradient(#fff,#e8d9f4);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .7s,z-index 0s .3s}
 .paper{position:absolute;z-index:1;inset:10px 7% 8px;border-radius:8px;background:#fff;color:#2a1650;padding-top:16px;text-align:center;font:700 28px Caveat,cursive;transition:transform .8s .35s cubic-bezier(.2,1.3,.4,1)}
@@ -66,12 +68,24 @@ details{margin-top:24px}
 small{opacity:.7}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.bit{display:none}}
 @media print{nav,footer,button,select,#dock,#show{display:none}body{background:#fff;color:#000}}
+.env[data-n]:after{content:attr(data-n)}
+h1{background:linear-gradient(100deg,#fff,#d8b4fe,#FF3CAC,#FF7A45,#fff);background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:holo 7s linear infinite}
+@keyframes holo{to{background-position:300%}}
+.card:nth-of-type(3n+1){border-top:3px solid var(--a)}.card:nth-of-type(3n+2){border-top:3px solid var(--b)}.card:nth-of-type(3n){border-top:3px solid var(--c)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid .card{margin:0;text-align:center}.grid b{font-size:2.6rem}
+#cd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#cd span{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:10px 0;font-size:12px}#cd b{display:block;font:400 2rem 'Instrument Serif'}
+#bar{position:sticky;top:8px;z-index:5;height:8px;border-radius:9px;background:#ffffff22}#bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--a),var(--b),var(--c));transition:width .4s}
+@supports(animation-timeline:view()){.card{animation:rise both;animation-timeline:view();animation-range:entry 0% entry 60%}}
+.stars{display:flex;flex-direction:row-reverse;justify-content:flex-end}.stars input{position:absolute;opacity:0}.stars label{font-size:42px;color:#ffffff33;cursor:pointer;transition:.2s}
+.stars input:checked~label,.stars label:hover,.stars label:hover~label{color:#FFD166;transform:scale(1.15)}.stars input:focus-visible+label{outline:2px solid var(--c)}
+input[type=range]{padding:0;accent-color:var(--b);border:0}output{display:block;text-align:center;font:400 2rem 'Instrument Serif'}.ends{display:flex;justify-content:space-between}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:10px 16px;margin:5px;cursor:pointer}.pill:has(:checked){background:linear-gradient(100deg,var(--a),var(--b))}.pill input{position:absolute;opacity:0}.pill:focus-within{outline:2px solid var(--c)}
 </style>
 </head>
 <body>
 <nav><a href="#/" style="display:flex;align-items:center;gap:8px;text-decoration:none"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%20width%3D%22120%22%20height%3D%22120%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%238338EC%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23FF3CAC%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23FF7A45%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2232%22%20fill%3D%22url%28%23g%29%22/%3E%3Crect%20x%3D%2222%22%20y%3D%2236%22%20width%3D%2276%22%20height%3D%2254%22%20rx%3D%2210%22%20fill%3D%22%23FFF9F4%22/%3E%3Cpath%20d%3D%22M26%2041%2060%2068%2094%2041%22%20fill%3D%22none%22%20stroke%3D%22%2321133D%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M60%2080C44%2070%2046%2056%2054%2056q4%200%206%205%202-5%206-5c8%200%2010%2014-6%2024Z%22%20fill%3D%22%23FF3CAC%22%20stroke%3D%22%2321133D%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M95%2014l3%208%208%203-8%203-3%208-3-8-8-3%208-3Z%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E" alt="" width="44" height="44" style="border-radius:12px;rotate:-6deg"><b>unsaid</b></a><span id="who"></span></nav>
 <main id="app">Loading…</main>
-<footer><small><a href="#/privacy">Privacy, rules and terms</a></small></footer>
+<footer><small><a href="#/privacy">Privacy, rules and terms</a><br>Developed by <b>Aarav Sinha</b></small></footer>
 <div id="dock"></div>
 <script>
 const confetti=()=>{for(let i=0;i<70;i++){const e=document.createElement('i');e.className='bit';e.style.cssText=`left:${Math.random()*100}vw;background:${['#8338EC','#FF3CAC','#FF7A45','#FFD60A'][i%4]};animation-delay:${Math.random()}s`;document.body.append(e);setTimeout(()=>e.remove(),4200)}};
@@ -96,7 +110,17 @@ const A=await import(V+'firebase-auth.js');
 const F=await import(V+'firebase-firestore.js');
 const app=initializeApp({apiKey:"AIzaSyC8Dc8VGBHZrHnVNfZ-AyrkIshuOQ-r7VI",authDomain:"unsaid-2627.firebaseapp.com",projectId:"unsaid-2627",storageBucket:"unsaid-2627.firebasestorage.app",messagingSenderId:"709460934508",appId:"1:709460934508:web:3a4b8c9a801ba2bed4fd49"});
 const auth=A.getAuth(app),db=F.getFirestore(app);
-const ACTS=[['Change me','One thing you want me to change in 2027?'],['Predict me','What do you think will happen in my life in 2027?'],['Unread letter','Write something you’ve never told me.'],['Our 2026','What’s one memory of us from 2026 that you’ll carry into 2027?'],['Three words','Describe me in exactly three words.']];
+const ACTS=[['First impression','What did you first think of me, and what changed your mind?'],['Plot twist','Call it now: what’s my biggest plot twist of 2027?'],['Never said','What have you wanted to tell me but never found the moment for?'],['Rewind','Which moment with me would you replay exactly as it happened?'],['Three words','Three words for who I was in 2026. Choose carefully.']];
+const PRE=[['rate','Rate my vibe this year'],['rate','How safe is a secret with me?'],['slide','How much do I overthink?',['Never','Constantly']],['slide','Chances we’re still close in 2030',['Slim','Certain']],['pick','My 2027 era will be…',['Glow-up','Locked in','Soft life','Plot twist']],['pick','If I vanish for a day, I’m probably…',['Sleeping','Overthinking','Building something','Out']],['text','What should I start doing in 2027?']].map(([t,q,o=[]])=>({t,q,o}));
+const KIND={text:'Written',rate:'Star rating',slide:'Slider',pick:'Options'};
+function field(x,i){
+ const body=x.t==='rate'?`<div class="stars">${[5,4,3,2,1].map(n=>`<input type="radio" name="x${i}" id="x${i}s${n}" value="${n}/5 ★"><label for="x${i}s${n}" aria-label="${n} stars">★</label>`).join('')}</div>`
+ :x.t==='slide'?`<input type="range" name="x${i}" oninput="this.dataset.set=1;this.nextElementSibling.textContent=this.value+'%'"><output>Slide to answer</output><div class="ends"><small>${esc(x.o[0]||'0')}</small><small>${esc(x.o[1]||'100')}</small></div>`
+ :x.t==='pick'?x.o.map(o=>`<label class="pill"><input type="radio" name="x${i}" value="${esc(o)}">${esc(o)}</label>`).join('')
+ :`<textarea name="x${i}" maxlength="200" placeholder="Your answer (optional)"></textarea>`;
+ return `<div class="card xq"><b>${esc(x.q)}</b><br>${body}</div>`;
+}
+const val=i=>{const e=app$.querySelector(`[name=x${i}]:is(textarea,[type=range]),[name=x${i}]:checked`);return !e||(e.type==='range'&&!e.dataset.set)?'':e.type==='range'?e.value+'%':e.value.trim()};
 const NOTE='Sealed from the page owner until the reveal. The UNSAID administrator can read messages at any time for safety and moderation.';
 const GUEST='@guest.unsaid-2627.firebaseapp.com',isGuest=()=>user&&(user.isAnonymous||user.email?.endsWith(GUEST));
 const when=()=>new Date(revealMs()).toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'long'});
@@ -126,7 +150,7 @@ async function route(){
    try{const c=await A.signInWithEmailAndPassword(auth,id+GUEST,pw);localStorage['key'+c.user.uid]=id+'.'+pw}catch(e){alert('That private link didn’t work.')}
    return route();
   }
-  if(p[0]==='u')await publicPage(p[1]);
+  if(p[0]==='u')await publicPage(p[1],p[2]==='preview');
   else if(p[0]==='me')await dash();
   else if(p[0]==='admin'&&isAdmin)await admin(p[1]);
   else if(p[0]==='privacy')privacy();
@@ -140,16 +164,22 @@ function home(){
  ${ACTS.map(a=>`<div class="card"><b>${a[0]}</b><br>${a[1]}</div>`).join('')}`);
 }
 
-const checks=sel=>ACTS.map((a,i)=>`<label class="card" style="display:block"><input type="checkbox" name="act" value="${i}" ${sel.includes(i)?'checked':''}>${a[0]}<br><small>${a[1]}</small></label>`).join('');
-const picked=()=>{const v=[...document.querySelectorAll('[name=act]:checked')].map(x=>+x.value);if(!v.length)throw Error('Choose at least one activity.');return v};
+let pool=[];
+const box=(name,i,on,title,sub)=>`<label class="card" style="display:block"><input type="checkbox" name="${name}" value="${i}" ${on?'checked':''}>${esc(title)}<br><small>${esc(sub)}</small></label>`;
+const checks=(sel,qs=[])=>{
+ pool=[...PRE,...qs.filter(x=>!PRE.some(y=>y.q===x.q))];
+ return ACTS.map((a,i)=>box('act',i,sel.includes(i),a[1],'Written')).join('')+pool.map((x,i)=>box('pre',i,qs.some(y=>y.q===x.q),x.q,KIND[x.t]||'')).join('');
+};
+const picked=()=>{const v=[...document.querySelectorAll('[name=act]:checked')].map(x=>+x.value);if(!v.length)throw Error('Keep at least one of the first five written questions.');return v};
+const pickedQs=()=>{const v=[...document.querySelectorAll('[name=pre]:checked')].map(x=>pool[x.value]);if(v.length>10)throw Error('Pick up to 10 rating, slider, option or extra questions.');return v};
 
 async function dash(){
  if(!user){show('<h2>Start your envelope</h2><button id="in">Continue with Google</button><br><button id="gu">Continue as guest</button>');on('#gu',()=>A.signInAnonymously(auth));return on('#in',login)}
  me=await get('users',user.uid);
  if(!me){
-  show(`<h2>Create your page</h2>${user.isAnonymous?'<input id="gn" placeholder="Your name" maxlength="60"><input id="ph" type="tel" placeholder="Phone number" maxlength="15"><p><small>Your name is public. Your phone number is seen only by you and the UNSAID admin. After creating it, save the private link we give you.</small></p>':''}<input id="un" placeholder="Username (letters, numbers, _)" maxlength="20"><input id="bio" placeholder="Short bio (optional)" maxlength="160">${checks([0,1,2,3,4])}<button id="mk">Create page</button>`);
+  show(`<h2>Create your page</h2>${user.isAnonymous?'<input id="gn" placeholder="Your name" maxlength="60"><input id="ph" type="tel" placeholder="Phone number" maxlength="15"><p><small>Your name is public. Your phone number is seen only by you and the UNSAID admin. After creating it, save the private link we give you.</small></p>':''}<input id="un" placeholder="Username (letters, numbers, _)" maxlength="20"><input id="bio" placeholder="Short bio (optional)" maxlength="160"><h2>Choose your questions</h2>${checks([0,1,2,3,4])}<button id="mk">Create page</button>`);
   return on('#mk',async()=>{
-   const n=$('#un').value.trim().toLowerCase(),acts=picked();
+   const n=$('#un').value.trim().toLowerCase(),acts=picked(),qs=pickedQs();
    if(!/^[a-z0-9_]{3,20}$/.test(n))throw Error('Use 3–20 letters, numbers or underscores.');
    if(await get('usernames',n))throw Error('That username is taken.');
    const b=F.writeBatch(db);let name=user.displayName||n;
@@ -162,7 +192,7 @@ async function dash(){
    b.set(ref('usernames',n),{uid:user.uid});
    b.set(ref('users',user.uid),{username:n,name:name.slice(0,60),bio:$('#bio').value.trim(),photo:user.photoURL||'',acts,suspended:false});
    b.set(ref('counts',user.uid),{c0:0,c1:0,c2:0,c3:0,c4:0,last:''});
-   await b.commit();route();
+   await b.commit();if(qs.length)await F.updateDoc(ref('users',user.uid),{qs});route();
   });
  }
  let keyFail=false;
@@ -176,66 +206,84 @@ async function dash(){
  const k=await get('counts',user.uid),total=[0,1,2,3,4].reduce((s,i)=>s+k['c'+i],0);
  const open=Date.now()>=revealMs();
  show(`<h1>Your 2027 space</h1>${mine?`<div class="card"><b>Your private access link</b><p>Save it now. It opens your envelope on any phone or laptop. Anyone who has it can open it too, so never share it.</p><small>${esc(mine)}</small><br><button id="ck">Copy private link</button></div>`:''}${keyFail?'<div class="card">Your private link couldn’t be created. Refresh to try again, and don’t log out.</div>':''}${me.suspended?'<p class="card">This page is suspended.</p>':''}<div class="card">${esc(link)}<br><button id="cp">Copy link</button> <button id="sh">Share</button></div>
- <div class="env"></div><h2>${total} answers waiting for you</h2><p id="cd"></p>${me.acts.map(i=>`<div>${ACTS[i][0]}: ${k['c'+i]}</div>`).join('')}
+ <div class="env" data-n="${Math.max(k.n||0,k.c0,k.c1,k.c2,k.c3,k.c4)}"></div><h2>${Math.max(k.n||0,k.c0,k.c1,k.c2,k.c3,k.c4)} letters, ${total} answers waiting</h2><div id="cd"></div><div class="grid">${me.acts.map(i=>`<div class="card"><b>${k['c'+i]}</b><br><small>${ACTS[i][0]}</small></div>`).join('')}</div>
  <div id="letters">${open?'<button id="op">Open my envelope</button>':''}</div>
- <h2>Story card</h2><select id="st">${['Purple','Sunset','Paper','Celestial','Scrapbook','Silver'].map((t,i)=>`<option value="${i}">${t}</option>`)}</select><canvas id="cv" width="1080" height="1920"></canvas><button id="dl">Download PNG</button>
- <details><summary>Edit activities</summary><p><small>Letters already received stay in your envelope if you turn an activity off.</small></p>${checks(me.acts)}<button id="sv">Save</button></details>`);
+ <h2>Post it on your story</h2><select id="sq" aria-label="Question"><option value="">All my questions</option>${me.acts.map(a=>`<option value="${a}">${ACTS[a][1]}</option>`).join('')}</select><select id="st" aria-label="Style">${['Ultraviolet','Sunset','Midnight','Silver','Candy'].map((t,i)=>`<option value="${i}">${t}</option>`)}</select><canvas id="cv" width="1080" height="1920"></canvas><button id="ss" class="btn">Share to story</button> <button id="dl">Download</button> <button id="wa">WhatsApp</button>
+ <h2>Your page look</h2><select id="pt" aria-label="Page theme">${[['','Site default'],['violet','Ultraviolet'],['night','Night'],['sunset','Sunset'],['ocean','Ocean'],['candy','Candy']].map(([v,n])=>`<option value="${v}" ${(me.theme||'')===v?'selected':''}>${n}</option>`).join('')}</select><a class="btn" href="#/u/${me.username}/preview">Preview my page</a>
+ <h2>Choose your questions</h2><p><small>Tick what you want to be asked, then save. Letters already received are kept.</small></p>${checks(me.acts,me.qs)}<button id="sv">Save my questions</button>`);
+ if(me.theme)document.body.className=me.theme;
+ $('#pt').onchange=async e=>{try{await F.updateDoc(ref('users',user.uid),{theme:e.target.value});document.body.className=e.target.value||cfg.theme;alert('Theme saved')}catch(x){alert('Theme not saved. The latest database rules may not be published.')}};
  if(mine)on('#ck',async()=>{await navigator.clipboard.writeText(mine);alert('Private link copied. Keep it somewhere safe.')});
  on('#cp',async()=>{await navigator.clipboard.writeText(link);alert('Link copied')});
  on('#sh',async()=>navigator.share?navigator.share({url:link,title:'Write in my 2027 envelope'}):navigator.clipboard.writeText(link));
- on('#sv',async()=>{await F.updateDoc(ref('users',user.uid),{acts:picked()});route()});
+ const saveQs=async qs=>{if(qs.length>10)throw Error('You can have up to 10 of these questions.');await F.updateDoc(ref('users',user.uid),{acts:picked(),qs});const y=scrollY;await route();scrollTo(0,y)};
+ on('#sv',async()=>{await saveQs(pickedQs());alert('Questions saved')});
  if(open)on('#op',()=>letters(user.uid,$('#letters')));
- else{const tick=()=>{const s=Math.max(0,revealMs()-Date.now())/1000|0;$('#cd').textContent=`Opens in ${s/86400|0}d ${s/3600%24|0}h ${s/60%60|0}m ${s%60}s`;if(!s)route()};tick();timer=setInterval(tick,1000)}
- $('#st').onchange=()=>story(link);story(link);
+ else{const tick=()=>{const s=Math.max(0,revealMs()-Date.now())/1000|0;$('#cd').innerHTML=[[s/86400|0,'days'],[s/3600%24|0,'hrs'],[s/60%60|0,'min'],[s%60,'sec']].map(([v,l])=>`<span><b>${v}</b>${l}</span>`).join('');if(!s)route()};tick();timer=setInterval(tick,1000)}
+ $('#st').onchange=$('#sq').onchange=()=>story(link);story(link);
+ on('#wa',async()=>{location.href='https://wa.me/?text='+encodeURIComponent('Tell me something you’ve never said. It stays sealed till '+when()+': '+link)});
+ on('#ss',()=>new Promise((ok,no)=>$('#cv').toBlob(async b=>{const f=new File([b],'unsaid-story.png',{type:'image/png'});if(!navigator.canShare?.({files:[f]}))return no(Error('Sharing isn’t supported here. Use Download instead.'));try{await navigator.share({files:[f]})}catch(e){}ok()})));
  on('#dl',()=>{const a=document.createElement('a');a.download='unsaid-story.png';a.href=$('#cv').toDataURL();a.click()});
 }
 
 async function story(link){
- const cv=$('#cv'),g=cv.getContext('2d'),i=+$('#st').value;
- const P=[['#8338EC','#FF3CAC'],['#FF7A45','#FF3CAC'],['#FFF9F4','#F3E6DA'],['#21133D','#5A35B5'],['#FFD9C2','#FFF9F4'],['#111018','#3b3a46']][i];
- const gr=g.createLinearGradient(0,0,1080,1920);gr.addColorStop(0,P[0]);gr.addColorStop(1,P[1]);g.fillStyle=gr;g.fillRect(0,0,1080,1920);
- g.fillStyle=i==2||i==4?'#21133D':i==5?'#d9d9e3':'#fff';g.textAlign='center';
- const t=(s,y,z)=>{g.font=`400 ${z}px Instrument Serif, serif`;g.fillText(s,540,y,980)};
- t('2027',360,300);t('My 2027 page is ready.',540,70);t('I want to know what you really think.',640,46);
- me.acts.forEach((a,n)=>t(ACTS[a][0],790+n*80,50));t(link.replace('https://',''),1740,36);t('UNSAID',1850,50);const lg=new Image();lg.src=document.querySelector('link[rel=icon]').href;await lg.decode();g.drawImage(lg,465,70,150,150);
- try{const Q=(await import('https://cdn.jsdelivr.net/npm/qrcode@1.5.3/+esm')).default,q=document.createElement('canvas');await Q.toCanvas(q,link,{width:420,margin:2});g.drawImage(q,330,1240)}catch(e){console.warn(e)}
+ await document.fonts.load('400 80px "Instrument Serif"').catch(()=>{});
+ const cv=$('#cv'),g=cv.getContext('2d'),i=+$('#st').value,q=$('#sq').value;
+ const P=[['#8338EC','#FF3CAC'],['#FF7A45','#FF3CAC'],['#4b2a8f','#140A29'],['#111018','#3b3a46'],['#FF3CAC','#8338EC']][i];
+ const gr=g.createLinearGradient(0,0,1080,1920);gr.addColorStop(0,P[0]);gr.addColorStop(1,P[1]);g.fillStyle=gr;g.fillRect(0,0,1080,1920);g.textAlign='center';
+ const t=(x,y,z,c='#fff')=>{g.fillStyle=c;g.font=`400 ${z}px "Instrument Serif", serif`;g.fillText(x,540,y,900)};
+ t('unsaid',170,80);t(q===''?'Some things deserve to be heard.':'Answer me honestly.',320,62);
+ g.fillStyle='#FFF9F4';g.beginPath();g.roundRect?g.roundRect(70,420,940,700,56):g.rect(70,420,940,700);g.fill();
+ if(q==='')me.acts.forEach((a,n)=>t(ACTS[a][0],560+n*120,76,'#2a1650'));
+ else{g.font='400 88px "Instrument Serif", serif';const L=[''];for(const w of ACTS[q][1].split(' ')){const x=(L.at(-1)+' '+w).trim();g.measureText(x).width>820?L.push(w):L[L.length-1]=x}L.forEach((x,n)=>t(x,790-(L.length-1)*50+n*100,88,'#2a1650'))}
+ t('Sealed until '+when()+' 🔒',1210,50);
+ try{const Q=(await import('https://cdn.jsdelivr.net/npm/qrcode@1.5.3/+esm')).default,c=document.createElement('canvas');await Q.toCanvas(c,link,{width:380,margin:2});g.drawImage(c,350,1270)}catch(e){console.warn(e)}
+ t(link.replace('https://',''),1730,40);t('Add this link with the link sticker',1810,36);
 }
 
+// Letters without an `x` field came from the first version, which asked these questions.
+const OLD=['One thing you want me to change in 2027?','What do you think will happen in my life in 2027?','Write something you’ve never told me.','What’s one memory of us from 2026 that you’ll carry into 2027?','Describe me in exactly three words.'];
 async function letters(uid,box){
  const s=await F.getDocs(F.query(F.collection(db,'letters'),F.where('owner','==',uid),F.limit(300)));
  const L=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.at.toMillis()-b.at.toMillis());
- box.innerHTML=`<h2>This is your 2027.</h2>${L.length?'<button id="pr">Save as PDF</button>':'<p>No letters yet.</p>'}${L.map(l=>`<div class="card"><b>From ${esc(l.name)||'someone anonymous'}${l.insta?' (@'+esc(l.insta)+')':''}</b>${Object.entries(l.answers||{[l.act]:l.text}).map(([i,t])=>`<p><small>${ACTS[i][1]}</small></p><div class="letter">${esc(t)}</div>`).join('')}<button data-del="${l.id}">Delete</button></div>`).join('')}`;
+ box.innerHTML=`<h2>This is your 2027.</h2>${L.length?'<button id="pr">Save as PDF</button>':'<p>No letters yet.</p>'}${L.map(l=>`<div class="card"><b>From ${esc(l.name)||'someone anonymous'}${l.insta?' (@'+esc(l.insta)+')':''}</b>${Object.entries(l.answers||{[l.act]:l.text}).map(([i,t])=>`<p><small>${l.x?ACTS[i][1]:OLD[i]}</small></p><div class="letter">${esc(t)}</div>`).join('')}${Object.values(l.x||{}).map(v=>{const [q,...a]=v.split('\n');return `<p><small>${esc(q)}</small></p><div class="letter">${esc(a.join('\n'))}</div>`}).join('')}<button data-del="${l.id}">Delete</button></div>`).join('')}`;
  if(L.length)on('#pr',async()=>print());
  box.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(confirm('Delete this letter for good?')){await F.deleteDoc(ref('letters',b.dataset.del));b.parentElement.remove()}});
 }
 
-async function publicPage(name){
+async function publicPage(name,preview){
  const u=await get('usernames',String(name).toLowerCase()),p=u&&await get('users',u.uid);
  if(!p||p.suspended)return show('<h2>This page isn’t available</h2>');
- const closed=!cfg.open||Date.now()>=revealMs(),head=`${p.photo?`<img src="${esc(p.photo)}" alt="" width="80" referrerpolicy="no-referrer">`:''}<h1>${esc(p.name)}</h1><p>${esc(p.bio)}</p>`;
+ if(p.theme)document.body.className=p.theme;
+ const closed=!preview&&(!cfg.open||Date.now()>=revealMs()),head=`${p.photo?`<img src="${esc(p.photo)}" alt="" width="80" referrerpolicy="no-referrer">`:''}<h1>${esc(p.name)}</h1><p>${esc(p.bio)}</p>`;
  if(closed)return show(head+'<p>This envelope is no longer taking letters.</p>');
- if(localStorage['done'+u.uid])return show(head+'<p>You’ve already sealed your letter for this envelope.</p><a class="btn" href="#/me">Make your own</a>');
- const key=i=>'d'+u.uid+i;
- show(`${head}<p class="card">🔒 Your answers stay sealed and unlock for them on ${when()}.</p><p>Answer any questions you like and leave the rest blank.</p>${p.acts.map((i,n)=>`<div class="card"><b>Q${n+1}. ${ACTS[i][1]}</b><textarea class="qa" data-i="${i}" maxlength="500" placeholder="${i===4?'Exactly three words':'Your answer (optional)'}">${esc(sessionStorage[key(i)])}</textarea><small>${(sessionStorage[key(i)]||'').length} / 500</small></div>`).join('')}
- <label><input type="radio" name="id" value="" checked>Anonymous</label> <label><input type="radio" name="id" value="1">Reveal my name</label><input id="nm" placeholder="Your name (only if revealing it)" maxlength="40"><p><small>A guest’s name and Instagram ID are shown to the page owner after the reveal. ${NOTE}</small></p><button id="go">Seal my letter</button>`);
+ if(!preview&&localStorage['done'+u.uid])return show(head+'<p>You’ve already sealed your letter for this envelope.</p><a class="btn" href="#/me">Make your own</a>');
+ const key=i=>'d'+u.uid+i,c=await get('counts',u.uid).catch(()=>null),got=c?Math.max(c.n||0,c.c0,c.c1,c.c2,c.c3,c.c4):0;
+ show(`${head}<div class="env" data-n="${got}"></div><div id="bar"><i></i></div><p class="card">🔒 Your answers stay sealed and unlock for them on ${when()}.</p><p>Answer any questions you like and leave the rest blank.</p>${p.acts.map((i,n)=>`<div class="card"><b>Q${n+1}. ${ACTS[i][1]}</b><textarea class="qa" data-i="${i}" maxlength="500" placeholder="${i===4?'Exactly three words':'Your answer (optional)'}">${esc(sessionStorage[key(i)])}</textarea><small>${(sessionStorage[key(i)]||'').length} / 500</small></div>`).join('')}
+ ${(p.qs||[]).map(field).join('')}
+ <label><input type="radio" name="id" value="" checked>Anonymous</label> <label><input type="radio" name="id" value="1">Reveal my name</label><input id="nm" placeholder="Your name (only if revealing it)" maxlength="40"><p><small>${NOTE}</small></p><button id="go">Seal my letter</button>`);
+ if(preview){$('#go').disabled=true;$('#go').textContent='Preview only';app$.insertAdjacentHTML('afterbegin','<p class="card">👀 This is what your friends see. <a href="#/me">Back to my envelope</a></p>')}
+ const bar=()=>{const a=[...app$.querySelectorAll('.qa')],q=p.qs||[];$('#bar i').style.width=100*(a.filter(t=>t.value.trim()).length+q.filter((_,i)=>val(i)).length)/(a.length+q.length)+'%'};bar();app$.oninput=()=>$('#bar i')&&bar();
  app$.querySelectorAll('.qa').forEach(t=>t.oninput=()=>{sessionStorage[key(t.dataset.i)]=t.value;t.nextElementSibling.textContent=t.value.length+' / 500'});
  on('#go',async()=>{
   const list=[...app$.querySelectorAll('.qa:not(:disabled)')].map(t=>({t,act:+t.dataset.i,text:t.dataset.i==='4'?t.value.trim().replace(/\s+/g,' '):t.value.trim()})).filter(x=>x.text);
   const named=$('[name=id]:checked').value,nm=named?$('#nm').value.trim():'';
-  if(!list.length)throw Error('Answer at least one question.');
+  const x={};(p.qs||[]).forEach((q,i)=>{const v=val(i);if(v)x[i]=(q.q+'\n'+v).slice(0,400)});
+  if(!list.length&&!Object.keys(x).length)throw Error('Answer at least one question.');
   for(const x of list){
    if(x.text.length<2)throw Error('One answer is too short.');
    if(x.act===4&&x.text.split(' ').length!==3)throw Error('Three words means exactly three words.');
   }
   if(named&&!nm)throw Error('Enter your name or choose Anonymous.');
   const answers=Object.fromEntries(list.map(x=>[x.act,x.text]));
-  const l=F.doc(F.collection(db,'letters')),b=F.writeBatch(db),up={last:l.id};
+  const l=F.doc(F.collection(db,'letters')),up={last:l.id,n:F.increment(1)};
   list.forEach(x=>up['c'+x.act]=F.increment(1));
-  b.set(l,{owner:u.uid,answers,name:nm,at:F.serverTimestamp()});
-  b.update(ref('counts',u.uid),up);
-  await b.commit();
+  try{await F.setDoc(l,{owner:u.uid,answers,x,name:nm,at:F.serverTimestamp()})}catch(e){
+   throw Error('Your letter was not saved ('+e.code+').');
+  }
+  try{await F.updateDoc(ref('counts',u.uid),up)}catch(e){console.warn('Counter not updated',e)}
   localStorage['done'+u.uid]=1;list.forEach(x=>delete sessionStorage[key(x.act)]);
-  show(`<h2>Your words have found a place.</h2><div class="env"></div><p>Sealed inside their envelope. It unlocks on ${when()}.</p><a class="btn" href="#/me">Make your own</a>`);
+  show(`<h2>Your words have found a place.</h2><div class="env" data-n="${got+1}"></div><p>Sealed inside their envelope. It unlocks on ${when()}.</p><a class="btn" href="#/me">Make your own</a>`);
  });
 }
 
@@ -247,10 +295,11 @@ async function admin(uid){
   return letters(uid,$('#box'));
  }
  const s=await F.getDocs(F.query(F.collection(db,'users'),F.limit(500)));
+ const num=await Promise.all(s.docs.map(d=>F.getCountFromServer(F.query(F.collection(db,'letters'),F.where('owner','==',d.id))).then(r=>r.data().count).catch(()=>'?')));
  const local=new Date(revealMs()+19800000).toISOString().slice(0,16);
  show(`<h2>Controls</h2><label>Reveal time (IST)<input type="datetime-local" id="rv" value="${local}"></label><label><input type="checkbox" id="op" ${cfg.open?'checked':''}>Accept letters</label>
  <select id="th">${[['','Daylight'],['night','Night'],['sunset','Sunset']].map(t=>`<option value="${t[0]}" ${cfg.theme===t[0]?'selected':''}>${t[1]}</option>`)}</select><input id="no" placeholder="Announcement on home page" value="${esc(cfg.notice)}">
- <button id="save">Save settings</button> <button id="now">Reveal now</button><h2>${s.size} pages</h2>${s.docs.map(d=>`<a class="card" style="display:block" href="#/admin/${d.id}">@${esc(d.data().username)} · ${esc(d.data().name)}${d.data().suspended?' (suspended)':''}</a>`).join('')}`);
+ <button id="save">Save settings</button> <button id="now">Reveal now</button><h2>${s.size} pages</h2>${s.docs.map((d,i)=>`<a class="card" style="display:block" href="#/admin/${d.id}">@${esc(d.data().username)} · ${esc(d.data().name)}${d.data().suspended?' (suspended)':''}<br><small>Letters: ${num[i]}</small></a>`).join('')}`);
  const save=async at=>{await F.setDoc(ref('config','site'),{revealAt:at,open:$('#op').checked,theme:$('#th').value,notice:$('#no').value.trim()});route()};
  on('#save',()=>save(F.Timestamp.fromDate(new Date($('#rv').value+':00+05:30'))));
  on('#now',async()=>{if(confirm('Open every envelope for everyone now?'))await save(F.serverTimestamp())});
